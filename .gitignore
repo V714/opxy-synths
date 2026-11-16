@@ -1,0 +1,11 @@
+__pycache__/
+.venv/
+node_modules/
+*.pyc
+*.o
+*.exe
+*.wasm
+*.ldr
+*.tfw
+.DS_Store
+.idea/

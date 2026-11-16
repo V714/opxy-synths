@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "id": "neuroform",
+  "name": "neuroform",
+  "parameters": [
+    {
+      "id": "blend",
+      "label": "neuro",
+      "default": 0,
+      "mapping": {
+        "kind": "linear",
+        "minimum": 0,
+        "maximum": 1
+      },
+      "display": "percent"
+    },
+    {
+      "id": "level",
+      "label": "fracture",
+      "default": 0,
+      "mapping": {
+        "kind": "enum",
+        "labels": [
+          "core",
+          "slime",
+          "growl",
+          "claw",
+          "pulse",
+          "cyber",
+          "fangs",
+          "crush",
+          "hive"
+        ]
+      },
+      "display": "enum"
+    },
+    {
+      "id": "width",
+      "label": "void",
+      "default": 0,
+      "mapping": {
+        "kind": "linear",
+        "minimum": 0,
+        "maximum": 1
+      },
+      "display": "percent"
+    },
+    {
+      "id": "motion",
+      "label": "overload",
+      "default": 0,
+      "mapping": {
+        "kind": "linear",
+        "minimum": 0,
+        "maximum": 1
+      },
+      "display": "percent"
+    }
+  ],
+  "presets": {},
+  "resources": {
+    "voiceBytes": 44,
+    "voiceAlignment": 4,
+    "voiceCapacity": 8,
+    "sharedBytes": 0,
+    "outputPeakQ31": 1073741824,
+    "display": {
+      "stateBytes": 212,
+      "stateAlignment": 4,
+      "paths": 2,
+      "points": 16,
+      "nodes": 133,
+      "texts": 0,
+      "palette": 16
+    }
+  }
+}
