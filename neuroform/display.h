@@ -1,5 +1,5 @@
 #pragma once
-#include <opxy/draw.hpp>
+#include <opxy/ui/Drawing.hpp>
 #include "visual/artwork.h"
 namespace neuroform {
 using Frame = opxy::draw::Frame<2, 16, artwork::node_count, 0, 16>;

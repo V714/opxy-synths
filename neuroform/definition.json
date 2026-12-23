@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "neuroform",
   "name": "neuroform",
   "parameters": [
@@ -12,7 +12,9 @@
         "minimum": 0,
         "maximum": 1
       },
-      "display": "percent"
+      "slot": 0,
+      "unit": "none",
+      "caption": "stock00to99"
     },
     {
       "id": "level",
@@ -21,18 +23,47 @@
       "mapping": {
         "kind": "enum",
         "labels": [
-          "core",
-          "slime",
-          "growl",
-          "claw",
-          "pulse",
-          "cyber",
-          "fangs",
-          "crush",
-          "hive"
+          {
+            "id": "core",
+            "label": "core"
+          },
+          {
+            "id": "slime",
+            "label": "slime"
+          },
+          {
+            "id": "growl",
+            "label": "growl"
+          },
+          {
+            "id": "claw",
+            "label": "claw"
+          },
+          {
+            "id": "pulse",
+            "label": "pulse"
+          },
+          {
+            "id": "cyber",
+            "label": "cyber"
+          },
+          {
+            "id": "fangs",
+            "label": "fangs"
+          },
+          {
+            "id": "crush",
+            "label": "crush"
+          },
+          {
+            "id": "hive",
+            "label": "hive"
+          }
         ]
       },
-      "display": "enum"
+      "slot": 1,
+      "unit": "none",
+      "caption": "enumLabel"
     },
     {
       "id": "width",
@@ -43,7 +74,9 @@
         "minimum": 0,
         "maximum": 1
       },
-      "display": "percent"
+      "slot": 2,
+      "unit": "none",
+      "caption": "stock00to99"
     },
     {
       "id": "motion",
@@ -54,7 +87,9 @@
         "minimum": 0,
         "maximum": 1
       },
-      "display": "percent"
+      "slot": 3,
+      "unit": "none",
+      "caption": "stock00to99"
     }
   ],
   "presets": {},
@@ -73,5 +108,40 @@
       "texts": 0,
       "palette": 16
     }
+  },
+  "savedOrder": {
+    "parameters": [
+      [
+        "blend",
+        false,
+        []
+      ],
+      [
+        "level",
+        false,
+        [
+          "core",
+          "slime",
+          "growl",
+          "claw",
+          "pulse",
+          "cyber",
+          "fangs",
+          "crush",
+          "hive"
+        ]
+      ],
+      [
+        "width",
+        false,
+        []
+      ],
+      [
+        "motion",
+        false,
+        []
+      ]
+    ],
+    "shift": []
   }
 }

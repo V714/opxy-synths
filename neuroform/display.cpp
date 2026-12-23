@@ -22,13 +22,13 @@ inline void amount_caption(Frame& frame,u32 position,i32 parameter) {
 }
 // State keeps the original artwork roles: NEURO, VOID, FRACTURE, OVERLOAD.
 // Physical controls are NEURO, FRACTURE, VOID, OVERLOAD in Neuroform.
-inline i32 parameter_target(const Input& input,u32 visualControl) {
-    if(visualControl==0)return choice(input.parameters[0],100)*unit;
-    if(visualControl==1)return choice(input.parameters[2],100)*unit;
+inline i32 parameter_target(const opxy::SynthScreenInput& input,u32 visualControl) {
+    if(visualControl==0)return choice(input.position(0),100)*unit;
+    if(visualControl==1)return choice(input.position(2),100)*unit;
     // Keep limb rotation neutral; PM styles select eye shapes separately.
     if(visualControl==2)return 49*unit;
     // Stretch the original upper half (50..100%) across the full GUI control.
-    const i32 visualDrive=(input.parameters[3]>>1)+1073741824;
+    const i32 visualDrive=(input.position(3)>>1)+1073741824;
     return choice(visualDrive,99)*unit;
 }
 inline void target(Motion& m,i32 x,i32 y,i32 duration) {
@@ -68,14 +68,14 @@ inline i32 approach(i32 x,i32 goal,i32 step) {
 
 }
 inline void display_reset(DisplayState& state) { state=DisplayState{}; }
-inline void display(DisplayState& s,const opxy::draw::Input& input,Frame& frame) {
+inline void display(DisplayState& s,const opxy::SynthScreenInput& input,Frame& frame) {
     using namespace opxy::draw;
     using namespace visual;
-    const i32 dt=clamp(input.elapsed,0,102); // bound discontinuities to 100 ms
-    const bool fresh=!s.ready || s.track!=input.track;
+    const i32 dt=clamp(input.elapsed(),0,102); // bound discontinuities to 100 ms
+    const bool fresh=!s.ready || s.track!=input.track().firmwareIndex();
     if(fresh) {
-        display_reset(s);s.ready=1;s.track=input.track;s.serial=input.note_on_serial;
-        s.seed=0x6e657572u^(input.track*0x9e3779b9u)^input.note_on_serial;
+        display_reset(s);s.ready=1;s.track=input.track().firmwareIndex();s.serial=input.noteSerial();
+        s.seed=0x6e657572u^(input.track().firmwareIndex()*0x9e3779b9u)^input.noteSerial();
         if(!s.seed)s.seed=1;
         s.tileSeed=s.seed^0x74696c65u;if(!s.tileSeed)s.tileSeed=1;
         for(u32 i=0;i<4;++i)s.tileShade[i]=3-static_cast<i32>(i);
@@ -84,11 +84,11 @@ inline void display(DisplayState& s,const opxy::draw::Input& input,Frame& frame)
         target(s.eyes,0,0,range(s,1024,4096));
         for(u32 i=0;i<3;++i)target(s.arms[i],0,0,range(s,819,2048));
     }
-    eye_intro::advance(s,dt,fresh,input.reduced_motion!=0);
+    eye_intro::advance(s,dt,fresh,input.reducedMotion()!=0);
     const auto events=s.notes.update(input);
-    const bool held=input.held_notes<=128 && input.held_notes!=0;
-    const bool started=!fresh && s.serial!=input.note_on_serial;
-    s.serial=input.note_on_serial;
+    const bool held=input.heldNotes().valueOr(opxy::draw::notes_unavailable)<=128 && input.heldNotes().valueOr(opxy::draw::notes_unavailable)!=0;
+    const bool started=!fresh && s.serial!=input.noteSerial();
+    s.serial=input.noteSerial();
     if(events.hold_started || started) {
         randomize_tiles(s);
         target(s.eyes,0,0,82);
@@ -101,10 +101,10 @@ inline void display(DisplayState& s,const opxy::draw::Input& input,Frame& frame)
     }
     for(u32 i=0;i<4;++i) {
         const i32 goal=parameter_target(input,i);
-        if(input.reduced_motion)s.parameters[i]=goal;
+        if(input.reducedMotion())s.parameters[i]=goal;
         else s.parameters[i]+=(goal-s.parameters[i])*dt/102;
     }
-    if(input.reduced_motion) {
+    if(input.reducedMotion()) {
         s.eyes=Motion{};for(u32 i=0;i<3;++i)s.arms[i]=Motion{};
         s.vibration=0;s.phase=0;s.gate=held?unit:0;
     } else {
@@ -121,7 +121,7 @@ inline void display(DisplayState& s,const opxy::draw::Input& input,Frame& frame)
 
     }
     const i32 morph=s.parameters[0],notch=s.parameters[1],character=s.parameters[2],drive=s.parameters[3];
-    const u32 pmStyle=eyeStyleIndex(input.parameters[1]);
+    const u32 pmStyle=eyeStyleIndex(input.position(1));
     const i32 ringStage=clamp(morph/(25*unit),0,3);
     const i32 ringFraction=(morph-ringStage*25*unit)/(ringStage==3?24:25);
     for(u32 eye=0;eye<2;++eye) {
@@ -159,7 +159,7 @@ inline void display(DisplayState& s,const opxy::draw::Input& input,Frame& frame)
     const i32 eyeVibration=sine(static_cast<i32>(s.phase)*7200/unit)*s.vibration/unit;
     for(u32 i=0;i<artwork::node_count;++i) {
         const auto& n=artwork::nodes[i];
-        i32 x=n.x,y=n.y,scale=unit;Turn rot={unit,0};u32 shadeIndex=0;Paint paint=keep;
+        i32 x=n.x,y=n.y,scale=unit;Turn rot={unit,0};u32 shadeIndex=0;Paint paint=opxy::draw::Paint::keep;
         if(n.kind==0) {
             x+=blockPose[n.limb][0];y+=blockPose[n.limb][1];
             rot=rotation(blockPose[n.limb][2]);
@@ -190,19 +190,19 @@ inline void display(DisplayState& s,const opxy::draw::Input& input,Frame& frame)
             }
         } else if(n.kind==5) {
             x+=s.eyes.x+eyeVibration;y+=s.eyes.y;scale=ringScale;
-            shadeIndex=static_cast<u32>(morph*15/(99*unit));paint=stroke;
+            shadeIndex=static_cast<u32>(morph*15/(99*unit));paint=opxy::draw::Paint::stroke;
         } else if(n.kind==6) {
             // Palette0..4 =80,92,103,115,127; different end shade per tile.
             shadeIndex=static_cast<u32>(4-((4-s.tileShade[n.limb])*s.gate+unit/2)/unit);
-            paint=fill_and_stroke;
+            paint=opxy::draw::Paint::fill_and_stroke;
         }
         place(frame,i,x,y,scale,shadeIndex,paint);turn(frame,i,rot);
     }
     eye_intro::apply(s,frame);
     // GUI-only 0..99 captions; keep FRACTURE's SDK enum label.
-    amount_caption(frame,0,input.parameters[0]);
+    amount_caption(frame,0,input.position(0));
     header(frame,1,"");
-    amount_caption(frame,2,input.parameters[2]);
-    amount_caption(frame,3,input.parameters[3]);
+    amount_caption(frame,2,input.position(2));
+    amount_caption(frame,3,input.position(3));
 }
 }

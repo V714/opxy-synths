@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 env:
-  OPEN_XY_REF: 96279aee16d22671c02d9b9201f22f063bed8caf
+  OPEN_XY_REF: e7097bbcaa525cb4422cd9380c1b9857d55a7843
 jobs:
   machine:
     runs-on: ubuntu-latest
