@@ -1,7 +1,7 @@
 #pragma once
 #include "../core.h"
 #include "neuroform_notch_map.h"
-#include <opxy/q31.hpp>
+#include <opxy/math/Q31.hpp>
 
 namespace neuroform {
 
